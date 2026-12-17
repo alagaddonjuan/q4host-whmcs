@@ -815,7 +815,7 @@ if (!function_exists('rexpay_verify_and_credit_invoice')) {
             }
         }
 
-        if ($dieOnDuplicate && $verifyRes['ok'] && !$isPaidResponse && ($responseCode === 'TO' || $responseCode === '09' || $responseCode === '')) {
+        if ($dieOnDuplicate && $verifyRes['ok'] && !$isPaidResponse && ($responseCode === 'TO' || $responseCode === '09' || $responseCode === '02' || $responseCode === '')) {
             usleep(1200000);
             $retryRes = rexpay_api_post(
                 $cpsBase,

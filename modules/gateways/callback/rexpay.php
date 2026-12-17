@@ -88,6 +88,10 @@ $renderCheckoutPage = function (
     $clientName,
     $phone
 ) use ($creds, $buildInvoiceUrl, $systemUrl) {
+    if (isset($_SESSION) && is_array($_SESSION)) {
+        $_SESSION['q4_rexpay_last_ref'] = (string) $reference;
+        $_SESSION['q4_rexpay_last_inv'] = (int) $invoiceId;
+    }
     $callbackBase = $systemUrl !== '' ? ($systemUrl . '/modules/gateways/callback/rexpay.php') : 'rexpay.php';
     $pollTs = time();
     $pollSig = rexpay_sign_ref_payload($invoiceId, $reference, $pollTs, (string) $creds['secretKey']);
@@ -343,7 +347,6 @@ if ($action === 'init') {
 
     $invoiceId = (int) checkCbInvoiceID($invoiceId, $gatewayParams['name']);
     $callbackBase = $systemUrl !== '' ? ($systemUrl . '/modules/gateways/callback/rexpay.php') : '';
-    $callbackUrl = $callbackBase;
     $numericAmount = round((float) $amountFormatted, 2);
     $customerEmail = $email !== '' ? $email : ('client' . $invoiceId . '@q4iltd.com');
 
@@ -374,6 +377,10 @@ if ($action === 'init') {
             if (rexpay_is_definitive_failure($reuseCheck)) {
                 rexpay_mark_pending_status((string) $reusable->reference, 'failed');
             } else {
+                if (isset($_SESSION) && is_array($_SESSION)) {
+                    $_SESSION['q4_rexpay_last_ref'] = (string) $reusable->reference;
+                    $_SESSION['q4_rexpay_last_inv'] = (int) $invoiceId;
+                }
                 $chkTs = time();
                 $chkSig = rexpay_sign_ref_payload($invoiceId, (string) $reusable->reference, $chkTs, (string) $creds['secretKey']);
                 $checkoutUrl = $callbackBase . '?action=checkout&invoiceid=' . $invoiceId
@@ -387,6 +394,13 @@ if ($action === 'init') {
     }
 
     $reference = rexpay_generate_reference($refPrefix, $invoiceId);
+    $callbackUrl = $callbackBase !== ''
+        ? ($callbackBase . '?invoiceid=' . $invoiceId . '&q4ref=' . rawurlencode($reference))
+        : '';
+    if (isset($_SESSION) && is_array($_SESSION)) {
+        $_SESSION['q4_rexpay_last_ref'] = $reference;
+        $_SESSION['q4_rexpay_last_inv'] = (int) $invoiceId;
+    }
 
     $payload = array(
         'reference' => $reference,
@@ -561,6 +575,36 @@ if ($invoiceId <= 0 && !empty($normalizedQuery['invoiceid'])) {
 if ($invoiceId <= 0 && !empty($_POST['invoiceid'])) {
     $invoiceId = (int) $cleanParam($_POST['invoiceid']);
 }
+
+if (!$isWebhook && $reference === '' && isset($_SESSION) && is_array($_SESSION) && !empty($_SESSION['q4_rexpay_last_ref'])) {
+    $reference = $cleanParam($_SESSION['q4_rexpay_last_ref']);
+    if ($invoiceId <= 0 && !empty($_SESSION['q4_rexpay_last_inv'])) {
+        $invoiceId = (int) $_SESSION['q4_rexpay_last_inv'];
+    }
+}
+
+if (!$isWebhook && $reference === '' && isset($_SESSION) && is_array($_SESSION) && !empty($_SESSION['uid']) && class_exists('WHMCS\\Database\\Capsule')) {
+    try {
+        if (\WHMCS\Database\Capsule::schema()->hasTable('mod_rexpay_pending')) {
+            $latestPending = \WHMCS\Database\Capsule::table('mod_rexpay_pending as p')
+                ->join('tblinvoices as i', 'p.invoice_id', '=', 'i.id')
+                ->where('i.userid', (int) $_SESSION['uid'])
+                ->where('p.created_at', '>=', time() - 7200)
+                ->whereIn('p.status', array('pending', 'paid'))
+                ->orderBy('p.id', 'desc')
+                ->select('p.reference', 'p.invoice_id')
+                ->first();
+            if ($latestPending) {
+                $reference = trim((string) $latestPending->reference);
+                if ($invoiceId <= 0) {
+                    $invoiceId = (int) $latestPending->invoice_id;
+                }
+            }
+        }
+    } catch (\Throwable $e) {
+        // Non-blocking fallback.
+    }
+}
 $refParsedInvoiceId = rexpay_extract_invoice_id_from_ref($reference, $refPrefix);
 if ($invoiceId <= 0 && $refParsedInvoiceId > 0) {
     $invoiceId = $refParsedInvoiceId;
@@ -670,6 +714,25 @@ if ($verifyOutcome['status'] === 'unsuccessful') {
             'message' => $verifyOutcome['message'] ?? 'Payment not completed',
         ));
         exit;
+    }
+    if (!rexpay_is_definitive_failure($verifyOutcome) && class_exists('WHMCS\\Database\\Capsule')) {
+        try {
+            if (\WHMCS\Database\Capsule::schema()->hasColumn('mod_rexpay_pending', 'payment_url')) {
+                $pendingPayUrl = (string) \WHMCS\Database\Capsule::table('mod_rexpay_pending')
+                    ->where('invoice_id', $invoiceId)
+                    ->where('reference', $reference)
+                    ->value('payment_url');
+                if ($pendingPayUrl !== '') {
+                    $chkTs = time();
+                    $chkSig = rexpay_sign_ref_payload($invoiceId, $reference, $chkTs, (string) $creds['secretKey']);
+                    $callbackBase = $systemUrl !== '' ? ($systemUrl . '/modules/gateways/callback/rexpay.php') : 'rexpay.php';
+                    header('Location: ' . $callbackBase . '?action=checkout&invoiceid=' . $invoiceId . '&ref=' . rawurlencode($reference) . '&ts=' . $chkTs . '&sig=' . urlencode($chkSig));
+                    exit;
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fall through to invoice failed redirect.
+        }
     }
     header('Location: ' . $buildInvoiceUrl($invoiceId, 'paymentfailed=true'));
     exit;
