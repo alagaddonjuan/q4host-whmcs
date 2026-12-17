@@ -1,0 +1,32 @@
+{
+  "schema": "1.0",
+  "type": "whmcs-addons",
+  "name": "q4i_ai",
+  "license": "proprietary",
+  "category": "utilities",
+  "description": {
+    "name": "Q4I AI Suite",
+    "tagline": "Unified Plan Advisor, Live DNS/SSL Diagnostics, Ticket Triage & Billing Recovery for WHMCS.",
+    "long": "All-in-one AI automation suite for Q4 Hosting: interactive live-catalog Hosting Plan Advisor, real-time Client Area DNS/HTTPS/SSL health diagnostics, pre-submit Knowledgebase deflection, Staff Ticket Triage drafts, and overdue Invoice Churn Recovery.",
+    "features": [
+      "Dual Gemini & OpenAI engine with instant local deterministic fallback",
+      "Live WHMCS catalog Plan Advisor with direct Add-to-Cart links",
+      "Client Area real-time DNS, HTTPS latency & SSL certificate diagnostics",
+      "Pre-submit Ticket Deflection + 1-click Staff Draft & Billing Recovery Queue"
+    ]
+  },
+  "authors": [
+    {
+      "name": "Q4I Ltd",
+      "homepage": "https://host.q4iltd.com/"
+    }
+  ],
+  "keywords": [
+    "q4i",
+    "ai",
+    "advisor",
+    "diagnostics",
+    "support",
+    "billing"
+  ]
+}

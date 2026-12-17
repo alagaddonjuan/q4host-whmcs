@@ -1,0 +1,76 @@
+# Root-level allowlist: ignore WHMCS core, configuration.php, vendor, caches, backups, logs, and zips
+/*
+
+!/.gitignore
+
+# Q4 custom root PHP pages & favicon
+!/about.php
+!/pricing.php
+!/web-hosting.php
+!/wordpress-hosting.php
+!/cloud-hosting.php
+!/shared-hosting.php
+!/vps-hosting.php
+!/nvme-hosting.php
+!/dedicated-hosting.php
+!/domains.php
+!/domain-transfer.php
+!/website-migration.php
+!/reviews.php
+!/blog.php
+!/blog-details.php
+!/terms-conditions.php
+!/privacy-policy.php
+!/q4i-ai-api.php
+!/favicon.ico
+
+# Q4 custom hooks
+!/includes/
+/includes/*
+!/includes/hooks/
+/includes/hooks/*
+!/includes/hooks/rexpay_reconcile.php
+
+# Q4 custom language packs & overrides
+!/lang/
+/lang/*
+!/lang/akan.php
+!/lang/hausa.php
+!/lang/igbo.php
+!/lang/pidgin.php
+!/lang/swahili.php
+!/lang/yoruba.php
+!/lang/overrides/
+/lang/overrides/*
+!/lang/overrides/english.php
+
+# Q4 custom modules (AI Suite & RexPay Gateway)
+!/modules/
+/modules/*
+!/modules/addons/
+/modules/addons/*
+!/modules/addons/q4i_ai/
+!/modules/gateways/
+/modules/gateways/*
+!/modules/gateways/rexpay.php
+!/modules/gateways/rexpay/
+!/modules/gateways/callback/
+/modules/gateways/callback/*
+!/modules/gateways/callback/rexpay.php
+
+# Q4 custom WHMCS client theme & orderform
+!/templates/
+/templates/*
+!/templates/q4i/
+!/templates/orderforms/
+/templates/orderforms/*
+!/templates/orderforms/q4i/
+
+# Hygiene inside tracked trees
+error_log
+*.log
+*.tmp
+*.bak
+*.zip
+.DS_Store
+Thumbs.db

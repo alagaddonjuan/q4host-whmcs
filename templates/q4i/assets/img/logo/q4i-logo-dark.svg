@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="36" viewBox="0 0 176 36" fill="none">
+  <defs>
+    <linearGradient id="q4iDarkGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0878F8"/>
+      <stop offset="100%" stop-color="#22C7F8"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="2" width="32" height="32" rx="9" fill="url(#q4iDarkGrad)"/>
+  <rect x="6" y="9" width="20" height="5" rx="2" fill="#FFFFFF" fill-opacity="0.95"/>
+  <rect x="6" y="16" width="20" height="5" rx="2" fill="#FFFFFF" fill-opacity="0.85"/>
+  <rect x="6" y="23" width="12" height="5" rx="2" fill="#FFFFFF" fill-opacity="0.95"/>
+  <circle cx="23.5" cy="25.5" r="2.5" fill="#10B981"/>
+  <text x="42" y="25" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.03em" fill="#0B3A75">Q4I<tspan fill="#0878F8">Host</tspan></text>
+</svg>

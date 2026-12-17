@@ -1,0 +1,34 @@
+{
+  "schema": "1.0",
+  "type": "whmcs-gateways",
+  "name": "rexpay",
+  "license": "proprietary",
+  "category": "payments",
+  "description": {
+    "name": "RexPay",
+    "tagline": "Accept cards, bank transfers, and USSD payments across Nigeria and globally via Global Accelerex.",
+    "long": "Integrate Global Accelerex RexPay V2 hosted checkout directly into WHMCS. Supports Mastercard, Visa, Verve cards, instant bank transfers, and USSD payments with server-to-server transaction verification, webhook reconciliation, and automatic multi-currency conversion handling.",
+    "features": [
+      "Accept Visa, Mastercard, Verve cards, Bank Transfer, and USSD via RexPay",
+      "Hosted checkout page integration with zero card-handling PCI burden",
+      "Server-to-server verification via Global Accelerex CPS getTransactionStatus API",
+      "Idempotent browser callback and asynchronous JSON webhook handling",
+      "Supports WHMCS Convert To For Processing (e.g. USD storefront to NGN settlement)",
+      "Separate Sandbox and Live credentials with toggleable Gateway Logs"
+    ]
+  },
+  "logo": {
+    "filename": "logo.png"
+  },
+  "support": {
+    "homepage": "https://host.q4iltd.com/",
+    "docs_url": "https://rexpay-docs.globalaccelerex.com/",
+    "support_url": "https://host.q4iltd.com/submitticket.php"
+  },
+  "authors": [
+    {
+      "name": "Q4I Hosting (RexPay Integration)",
+      "homepage": "https://host.q4iltd.com/"
+    }
+  ]
+}

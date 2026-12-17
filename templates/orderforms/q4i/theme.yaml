@@ -1,0 +1,4 @@
+name: "Q4I Hosting Orderform"
+description: "Modern Q4I Hosting comparison order form inheriting standard_cart checkout flows."
+config:
+    parent: standard_cart

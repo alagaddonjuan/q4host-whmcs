@@ -1,0 +1,11 @@
+# WHMCS Q4I Custom Theme Configuration File
+
+name: "Q4I Hosting"
+description: "Q4I Hosting Custom Theme built for WHMCS 9.0+"
+author: "Q4I Hosting"
+properties:
+  serverSidePagination: false
+provides:
+  bootstrap: 4.5.3
+  jquery: 1.12.4
+  fontawesome: 5.10.1
